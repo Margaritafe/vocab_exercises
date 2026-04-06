@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Workshop · Unit 5</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f7f6f3; --bg3: #f0efe8;
+    --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-text: #185fa5;
+    --ok-bg: #e1f5ee; --ok-border: #1d9e75; --ok-text: #085041;
+    --err-bg: #fcebeb; --err-border: #e24b4a; --err-text: #501313;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #262624; --bg3: #2e2e2b;
+      --text: #e8e6de; --text2: #a8a79f; --text3: #6e6d67;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.20);
+      --info-bg: #0c447c; --info-text: #b5d4f4;
+      --ok-bg: #08503f; --ok-border: #1d9e75; --ok-text: #9fe1cb;
+      --err-bg: #501313; --err-border: #e24b4a; --err-text: #f7c1c1;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); font-size: 16px; line-height: 1.6; }
+  header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 1.2rem 2rem; display: flex; align-items: baseline; gap: 12px; }
+  header h1 { font-size: 18px; font-weight: 500; }
+  header p { font-size: 13px; color: var(--text2); }
+  .wrap { max-width: 780px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+  .section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .sec-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: .5rem; padding-bottom: .75rem; border-bottom: 0.5px solid var(--border); }
+  .sec-num { font-size: 12px; font-weight: 500; color: var(--info-text); background: var(--info-bg); padding: 2px 10px; border-radius: 20px; }
+  .sec-title { font-size: 15px; font-weight: 500; }
+  .instr { font-size: 13px; color: var(--text2); margin: .75rem 0 1rem; line-height: 1.6; }
+  .instr strong { color: var(--text); }
+
+  /* inputs & selects */
+  input[type=text], select {
+    font-size: 14px; border: 0.5px solid var(--border2); border-radius: var(--radius);
+    padding: 4px 10px; background: var(--bg); color: var(--text); outline: none;
+    transition: border-color .2s; font-family: inherit;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--info-text); }
+  input.correct, select.correct { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+  input.wrong, select.wrong   { border-color: var(--err-border); background: var(--err-bg); color: var(--err-text); }
+
+  /* questions */
+  .q { font-size: 14px; line-height: 2.2; margin-bottom: .4rem; }
+  .q-num { font-size: 12px; color: var(--text3); margin-right: 6px; }
+  .feedback { font-size: 12px; margin-left: 6px; }
+  .feedback.ok { color: var(--ok-text); }
+  .feedback.no { color: var(--err-text); }
+  .hint { font-size: 12px; color: var(--text3); margin-left: 4px; font-style: italic; }
+
+  /* chips */
+  .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .chip { font-size: 13px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; user-select: none; transition: opacity .2s, background .2s; }
+  .chip:hover { background: var(--bg3); }
+  .chip.used { opacity: .3; pointer-events: none; }
+
+  /* compound blanks */
+  .comp-blank { display: inline-block; min-width: 110px; border-bottom: 2px solid var(--border2); padding: 0 6px; font-size: 14px; color: var(--info-text); cursor: pointer; text-align: center; min-height: 22px; vertical-align: middle; border-radius: 0; transition: border-color .2s; }
+  .comp-blank:hover { border-color: var(--info-text); }
+  .comp-blank.correct { color: var(--ok-text); border-color: var(--ok-border); }
+  .comp-blank.wrong   { color: var(--err-text); border-color: var(--err-border); }
+
+  /* grid */
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  @media (max-width: 580px) { .cols2 { grid-template-columns: 1fr; } }
+
+  /* button */
+  .btn { margin-top: 1.25rem; font-size: 13px; padding: 7px 20px; cursor: pointer; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); font-family: inherit; transition: background .15s; }
+  .btn:hover { background: var(--bg2); }
+  .btn:active { transform: scale(.98); }
+
+  /* score */
+  .score-bar { margin-top: 1rem; padding: .75rem 1rem; border-radius: var(--radius); background: var(--bg2); border: 0.5px solid var(--border); font-size: 14px; color: var(--text2); display: none; }
+  .score-bar.show { display: block; }
+  .score-val { font-weight: 500; color: var(--text); }
+
+  /* total */
+  .total { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-top: 2rem; display: none; }
+  .total.show { display: block; }
+  .total p { font-size: 14px; color: var(--text2); margin-bottom: 4px; }
+  .total .big { font-size: 28px; font-weight: 500; color: var(--text); }
+
+  input[type=text] { width: 160px; }
+  .tr-input { width: 260px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vocabulary Workshop · Unit 5</h1>
+  <p>Clothes &amp; Accessories · Collocations · Compound adjectives · Word formation</p>
+</header>
+
+<div class="wrap">
+
+  <!-- S1: COLLOCATIONS -->
+  <div class="section">
+    <div class="sec-header">
+      <span class="sec-num">1</span>
+      <span class="sec-title">Collocations – complete with the correct verb</span>
+    </div>
+    <p class="instr">Choose the correct verb: <strong>do · make · have · take · give · reach</strong></p>
+    <div id="coll-qs"></div>
+    <button class="btn" onclick="checkSection('coll')">Check answers ✓</button>
+    <div class="score-bar" id="coll-score"></div>
+  </div>
+
+  <!-- S2: COMPOUND ADJECTIVES -->
+  <div class="section">
+    <div class="sec-header">
+      <span class="sec-num">2</span>
+      <span class="sec-title">Compound adjectives – complete the second part</span>
+    </div>
+    <p class="instr">Click a word from the box, then click an empty slot to place it. Click a filled slot to remove it.</p>
+    <div class="chip-bank" id="chip-bank"></div>
+    <div class="cols2" id="comp-qs"></div>
+    <button class="btn" onclick="checkSection('comp')">Check answers ✓</button>
+    <div class="score-bar" id="comp-score"></div>
+  </div>
+
+  <!-- S3: WORD FORMATION -->
+  <div class="section">
+    <div class="sec-header">
+      <span class="sec-num">3</span>
+      <span class="sec-title">Word formation – verb suffixes (-ize / -en / -ify)</span>
+    </div>
+    <p class="instr">Form a verb from the word in brackets using the correct suffix.</p>
+    <div id="wf-qs"></div>
+    <button class="btn" onclick="checkSection('wf')">Check answers ✓</button>
+    <div class="score-bar" id="wf-score"></div>
+  </div>
+
+  <!-- S4: VOCAB IN CONTEXT -->
+  <div class="section">
+    <div class="sec-header">
+      <span class="sec-num">4</span>
+      <span class="sec-title">Vocabulary in context</span>
+    </div>
+    <p class="instr">Choose the best word to complete each sentence.</p>
+    <div id="ctx-qs"></div>
+    <button class="btn" onclick="checkSection('ctx')">Check answers ✓</button>
+    <div class="score-bar" id="ctx-score"></div>
+  </div>
+
+  <!-- S5: TRANSLATION -->
+  <div class="section">
+    <div class="sec-header">
+      <span class="sec-num">5</span>
+      <span class="sec-title">Translation challenge (ES → EN)</span>
+    </div>
+    <p class="instr">Translate the underlined expression using vocabulary from this unit.</p>
+    <div id="tr-qs"></div>
+    <button class="btn" onclick="checkSection('tr')">Check answers ✓</button>
+    <div class="score-bar" id="tr-score"></div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="total" id="total-block">
+    <p>Total score</p>
+    <div class="big" id="total-val">—</div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+const colls = [
+  {pre:"She always manages to ",post:" a good impression on interviewers.",ans:"give",opts:["do","make","give","take"]},
+  {pre:"It doesn't ",post:" sense to spend so much on a single outfit.",ans:"make",opts:["do","make","have","reach"]},
+  {pre:"They had to ",post:" a compromise on the dress code.",ans:"make",opts:["make","do","take","give"]},
+  {pre:"He tends to ",post:" his friends for granted and never compliments them.",ans:"take",opts:["give","take","make","have"]},
+  {pre:"I always ",post:" my hair before an important event.",ans:"do",opts:["make","do","have","give"]},
+  {pre:"She decided to ",post:" advantage of the January sales.",ans:"take",opts:["take","make","do","give"]},
+  {pre:"They finally managed to ",post:" an agreement after hours of discussion.",ans:"reach",opts:["reach","make","do","have"]},
+  {pre:"We need to ",post:" a decision about the uniform policy today.",ans:"make",opts:["do","have","make","reach"]},
+];
+
+const comps = [
+  {pre:"dark-",ans:"haired",hint:"having dark hair"},
+  {pre:"close-",ans:"fitting",hint:"hugs the body"},
+  {pre:"smartly ",ans:"dressed",hint:"elegantly attired"},
+  {pre:"widely ",ans:"recognised",hint:"known by many"},
+  {pre:"heavily ",ans:"built",hint:"large frame"},
+  {pre:"brightly ",ans:"coloured",hint:"vivid tones"},
+  {pre:"clean-",ans:"shaven",hint:"no beard"},
+  {pre:"middle-",ans:"aged",hint:"40–60 years old"},
+];
+const chipWords = [...comps.map(c=>c.ans)].sort(()=>Math.random()-.5);
+
+const wfs = [
+  {pre:"The coach tried to ",post:" the team's options. (BROAD)",ans:"broaden"},
+  {pre:"You should ",post:" in sustainable fashion if you want a career in it. (SPECIAL)",ans:"specialise",alts:["specialize"]},
+  {pre:"She asked the tailor to ",post:" the jeans at the waist. (TIGHT)",ans:"tighten"},
+  {pre:"Could you ",post:" the knot a little? It's too tight. (LOOSE)",ans:"loosen"},
+  {pre:"We need to ",post:" the dress code at work. (SIMPLE)",ans:"simplify"},
+  {pre:"She loves to ",post:" her outfits with bold jewellery. (ACCESSORY)",ans:"accessorise",alts:["accessorize"]},
+];
+
+const ctxOpts = [
+  {pre:"Her dress had a beautiful floral ",post:" — roses and vines all over it.",ans:"pattern",opts:["pattern","stripe","trend","plain"]},
+  {pre:"He prefers ",post:" colours like white or beige — no prints.",ans:"plain",opts:["striped","plain","stylish","close-fitting"]},
+  {pre:"That jacket is very ",post:" — it shows off your figure perfectly.",ans:"close-fitting",opts:["low-waisted","close-fitting","loose","patterned"]},
+  {pre:"She always looks incredibly ",post:"; she has a natural sense of fashion.",ans:"stylish",opts:["stylish","patterned","plain","striped"]},
+  {pre:"Wearing ",post:" trousers with a plain shirt is a classic smart-casual look.",ans:"striped",opts:["plain","vintage","striped","low-waisted"]},
+  {pre:"He noticed a new ",post:" emerging on social media: matching accessories with shoes.",ans:"trend",opts:["pattern","tattoo","trend","high heels"]},
+];
+
+const trs = [
+  {es:"No tiene sentido <u>seguir la tendencia</u> si no te sientes cómodo.",ans:"follow the trend",alts:["following the trend"]},
+  {es:"Llevaba unos <u>tacones altos</u> que hacían que todo el mundo la mirara.",ans:"high heels"},
+  {es:"Tardaron años en <u>llegar a un acuerdo</u>.",ans:"reach an agreement"},
+  {es:"Deberíamos <u>dar prioridad</u> a la sostenibilidad en la moda.",ans:"give priority to",alts:["give priority"]},
+  {es:"No puedes dar a tus amigos <u>por sentados</u>.",ans:"for granted",hint:"take … for granted"},
+  {es:"La ropa <u>entallada</u> no es adecuada para todas las ocasiones.",ans:"close-fitting"},
+];
+
+function norm(s){ return s.trim().toLowerCase().replace(/['']/g,"'").replace(/\s+/g,' '); }
+
+/* BUILD */
+function buildColls(){
+  const c=document.getElementById('coll-qs');
+  colls.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const opts=q.opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<select id="coll-${i}"><option value="">—</option>${opts}</select>${q.post}<span class="feedback" id="fb-coll-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+let selectedChip=null;
+function buildComps(){
+  const bank=document.getElementById('chip-bank');
+  chipWords.forEach(w=>{
+    const ch=document.createElement('span');
+    ch.className='chip'; ch.textContent=w; ch.dataset.word=w;
+    ch.onclick=function(){
+      if(selectedChip){ selectedChip.style.outline=''; }
+      if(selectedChip===ch){ selectedChip=null; return; }
+      selectedChip=ch;
+      ch.style.outline='2px solid var(--info-text)';
+    };
+    bank.appendChild(ch);
+  });
+  const c=document.getElementById('comp-qs');
+  comps.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.style.cssText='font-size:14px;color:var(--text);line-height:2.4;display:flex;align-items:center;flex-wrap:wrap;gap:4px';
+    d.innerHTML=`<span class="q-num">${i+1}.</span><strong>${q.pre}</strong><span class="comp-blank" id="comp-${i}" data-ans="${q.ans}"></span><span class="hint">${q.hint}</span><span class="feedback" id="fb-comp-${i}"></span>`;
+    c.appendChild(d);
+  });
+  document.querySelectorAll('.comp-blank').forEach(b=>{
+    b.onclick=function(){
+      if(selectedChip && !selectedChip.classList.contains('used')){
+        const prev=b.dataset.filled;
+        if(prev){
+          document.querySelectorAll('#chip-bank .chip').forEach(ch=>{ if(ch.dataset.word===prev) ch.classList.remove('used'); });
+        }
+        b.textContent=selectedChip.dataset.word;
+        b.dataset.filled=selectedChip.dataset.word;
+        selectedChip.classList.add('used');
+        selectedChip.style.outline='';
+        selectedChip=null;
+        b.className='comp-blank';
+      } else if(b.dataset.filled){
+        const word=b.dataset.filled;
+        document.querySelectorAll('#chip-bank .chip').forEach(ch=>{ if(ch.dataset.word===word) ch.classList.remove('used'); });
+        b.textContent=''; delete b.dataset.filled;
+        b.className='comp-blank';
+      }
+    };
+  });
+}
+
+function buildWF(){
+  const c=document.getElementById('wf-qs');
+  wfs.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<input type="text" id="wf-${i}" placeholder="verb">${q.post}<span class="feedback" id="fb-wf-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function buildCtx(){
+  const c=document.getElementById('ctx-qs');
+  ctxOpts.forEach((q,i)=>{
+    const d=document.createElement('div'); d.className='q';
+    const opts=q.opts.map(o=>`<option value="${o}">${o}</option>`).join('');
+    d.innerHTML=`<span class="q-num">${i+1}.</span>${q.pre}<select id="ctx-${i}"><option value="">—</option>${opts}</select>${q.post}<span class="feedback" id="fb-ctx-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+function buildTr(){
+  const c=document.getElementById('tr-qs');
+  trs.forEach((q,i)=>{
+    const d=document.createElement('div'); d.style.marginBottom='.9rem';
+    d.innerHTML=`<div style="font-size:14px;margin-bottom:4px"><span class="q-num">${i+1}.</span>${q.es}${q.hint?` <span class="hint">[${q.hint}]</span>`:''}</div><input type="text" class="tr-input" id="tr-${i}" placeholder="translation…"><span class="feedback" id="fb-tr-${i}"></span>`;
+    c.appendChild(d);
+  });
+}
+
+/* CHECK */
+const scores={coll:null,comp:null,wf:null,ctx:null,tr:null};
+
+function checkSection(sec){
+  let correct=0, total=0;
+  if(sec==='coll'){
+    colls.forEach((q,i)=>{
+      const el=document.getElementById('coll-'+i);
+      const fb=document.getElementById('fb-coll-'+i);
+      total++;
+      if(el.value===q.ans){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    });
+  } else if(sec==='comp'){
+    comps.forEach((q,i)=>{
+      const el=document.getElementById('comp-'+i);
+      const fb=document.getElementById('fb-comp-'+i);
+      total++;
+      if(norm(el.dataset.filled||'')===norm(q.ans)){ correct++; el.classList.add('correct'); el.classList.remove('wrong'); fb.textContent=''; fb.className='feedback'; }
+      else { el.classList.add('wrong'); el.classList.remove('correct'); fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    });
+  } else if(sec==='wf'){
+    wfs.forEach((q,i)=>{
+      const el=document.getElementById('wf-'+i);
+      const fb=document.getElementById('fb-wf-'+i);
+      total++; const v=norm(el.value);
+      const ok=v===norm(q.ans)||(q.alts&&q.alts.some(a=>v===norm(a)));
+      if(ok){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    });
+  } else if(sec==='ctx'){
+    ctxOpts.forEach((q,i)=>{
+      const el=document.getElementById('ctx-'+i);
+      const fb=document.getElementById('fb-ctx-'+i);
+      total++;
+      if(el.value===q.ans){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    });
+  } else if(sec==='tr'){
+    trs.forEach((q,i)=>{
+      const el=document.getElementById('tr-'+i);
+      const fb=document.getElementById('fb-tr-'+i);
+      total++; const v=norm(el.value);
+      const ok=v===norm(q.ans)||(q.alts&&q.alts.some(a=>v===norm(a)));
+      if(ok){ correct++; el.className='correct'; fb.textContent=''; fb.className='feedback'; }
+      else { el.className='wrong'; fb.textContent='→ '+q.ans; fb.className='feedback no'; }
+    });
+  }
+  scores[sec]={c:correct,t:total};
+  const bar=document.getElementById(sec+'-score');
+  bar.innerHTML=`Score: <span class="score-val">${correct}/${total}</span>`;
+  bar.className='score-bar show';
+  updateTotal();
+}
+
+function updateTotal(){
+  let tc=0,tt=0;
+  Object.values(scores).forEach(s=>{ if(s){ tc+=s.c; tt+=s.t; } });
+  if(tt>0){
+    document.getElementById('total-block').className='total show';
+    document.getElementById('total-val').textContent=tc+' / '+tt;
+  }
+}
+
+buildColls(); buildComps(); buildWF(); buildCtx(); buildTr();
+</script>
+</body>
+</html>
